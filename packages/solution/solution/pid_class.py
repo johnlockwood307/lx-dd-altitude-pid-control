@@ -60,7 +60,7 @@ class PID:
         #    self.e_int holds e_int,k-1, the total from the previous call.
         #    Update it with equation (6):
         #
-        #        self.e_int += TO IMPLEMENT
+        self.e_int += err * dt
 
         # 2. Derivative, equation (7) ("The difference" in Activity 1).
         #    self.err still holds the error from the previous call, e_{k-1}.
@@ -68,32 +68,28 @@ class PID:
         #    NaN, so the derivative must be 0.0 there. Use err, self.err and
         #    dt:
         #
-        #        if TO IMPLEMENT:
-        #            self.e_der = TO IMPLEMENT
-        #        else:
-        #            self.e_der = TO IMPLEMENT
+        if dt == 0:
+            self.e_der = 0
+        else:
+            self.e_der = (err - self.err) / dt
 
         # 3. Remember the current error for the next call.
         #    This must come after step 2, which needs the old value:
         #
-        #        self.err = TO IMPLEMENT
+        self.err = err
 
         # 4. Combine the four terms of equation (8).
         #    Multiply err, self.e_int and self.e_der each by its gain
         #    (self._p, self._i, self._d) and add the hover thrust offset
         #    self._k. REPLACE the line `u = 0.0` just below with:
         #
-        #        u = TO IMPLEMENT
-        #
-        #    Until it is replaced, u stays 0.0 and the model never leaves the
-        #    floor.
-        u = 0.0
+        u = self._p * err + self._i * self.e_int + self._d * self.e_der + self._k
 
         # 5. Clip u to the range PX4 accepts ("The range" in Activity 1).
         #    A normalized thrust outside [0.0, 1.0] does not exist, so
         #    saturate it with np.clip:
         #
-        #        u = np.clip(TO IMPLEMENT)
+        u = np.clip(u, 0.0, 1.0)
         #
         #    check_range() in Notebook 3 fails if this line is missing.
 
@@ -115,17 +111,14 @@ class PID:
         # 1. Forget the previous error, so the first derivative of the next
         #    flight is not computed against the last error of this one:
         #
-        #        self.err = TO IMPLEMENT
+        self.err = 0
 
         # 2. Empty the integral, so the next flight does not start with the
         #    thrust this flight accumulated:
         #
-        #        self.e_int = TO IMPLEMENT
+        self.e_int = 0
 
         # 3. Clear the derivative, so the node in Notebook 4 does not log a
         #    stale D term before the first step:
         #
-        #        self.e_der = TO IMPLEMENT
-
-        # When all three lines are written, delete the `pass` below.
-        pass
+        self.e_der = 0
